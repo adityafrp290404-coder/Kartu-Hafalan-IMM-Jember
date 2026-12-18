@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="description" content="Aplikasi monitoring setoran hafalan Al-Qur'an realtime dan mobile-first." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Hafalan" />
+  <title>Catatan Hafalan Realtime</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23059669'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .sticky-col-no { position: sticky; left: 0; z-index: 15; }
+    .sticky-col-name {
+      position: sticky;
+      left: 40px;
+      z-index: 15;
+      box-shadow: 2px 0 6px -3px rgba(15, 23, 42, 0.14);
+    }
+    .sticky-header-no { position: sticky; left: 0; top: 0; z-index: 30; }
+    .sticky-header-name {
+      position: sticky;
+      left: 40px;
+      top: 0;
+      z-index: 30;
+      box-shadow: 2px 0 6px -3px rgba(15, 23, 42, 0.14);
+    }
+    .sticky-header-surah { position: sticky; top: 0; z-index: 20; }
+    .safe-pb { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-[100dvh] flex flex-col">
+
+  <!-- Header Compact -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 px-3 py-2.5">
+    <div class="max-w-5xl mx-auto flex flex-col gap-2">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <h1 class="text-base font-bold text-slate-900 tracking-tight truncate">Catatan Hafalan</h1>
+          <button id="syncBadge" type="button" title="Status koneksi & pengaturan Firebase"
+            class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 active:scale-95">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+            Memuat...
+          </button>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnOpenParticipant" type="button" class="min-h-[34px] px-2.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold active:scale-95">
+            + Nama
+          </button>
+          <button id="btnOpenSurah" type="button" class="min-h-[34px] px-2.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold active:scale-95">
+            + Surah
+          </button>
+          <button id="btnOpenExport" type="button" class="min-h-[34px] px-2.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold active:scale-95">
+            Ekspor
+          </button>
+        </div>
+      </div>
+
+      <!-- Bar Screener Aktif -->
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span class="text-[11px] font-semibold text-slate-500 shrink-0">Screener:</span>
+        <div id="screenerBar" class="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5 min-w-0 flex-1"></div>
+        <button id="btnOpenScreener" type="button" class="shrink-0 px-2 py-1 rounded-full border border-dashed border-slate-300 text-[11px] font-semibold text-slate-600 active:scale-95">
+          + Screener
+        </button>
+      </div>
+
+      <!-- Pencarian, Filter Status & Pengalih Mode -->
+      <div class="flex items-center gap-1.5">
+        <input id="searchInput" type="search" placeholder="Cari nama..."
+          class="flex-1 min-w-0 h-9 px-3 rounded-lg bg-slate-100 border border-slate-200 text-base sm:text-sm focus:bg-white focus:outline-none focus:border-emerald-500" />
+        <select id="filterStatus" aria-label="Filter status"
+          class="h-9 px-2 rounded-lg bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 focus:bg-white focus:outline-none focus:border-emerald-500 shrink-0">
+          <option value="all">Semua</option>
+          <option value="belum">Ada Belum</option>
+          <option value="kurang">Ada Kurang</option>
+          <option value="cukup">Ada Cukup</option>
+          <option value="baik">Ada Baik</option>
+        </select>
+        <div class="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200 shrink-0">
+          <button id="btnViewTable" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold">Tabel</button>
+          <button id="btnViewCard" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold">Kartu</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="flex-1 max-w-5xl w-full mx-auto flex flex-col">
+    <div id="viewTable" class="hidden max-h-[calc(100dvh-160px)] overflow-auto bg-white border-b border-slate-200">
+      <table class="w-full border-separate border-spacing-0 text-left">
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div id="viewCard" class="hidden p-3 space-y-2.5 pb-20"></div>
+    <div id="emptyState" class="hidden py-16 px-4 text-center text-sm text-slate-400"></div>
+  </main>
+
+  <!-- Bottom Sheet Detail Setoran -->
+  <div id="sheetBackdrop" class="fixed inset-0 bg-black/40 z-50 hidden"></div>
+  <div id="bottomSheet" role="dialog" aria-modal="true"
+    class="fixed bottom-0 inset-x-0 z-50 bg-white rounded-t-2xl shadow-2xl max-w-lg mx-auto transform translate-y-full transition-transform duration-200">
+    <div class="p-4 safe-pb space-y-3.5 max-h-[88dvh] overflow-y-auto">
+      <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto"></div>
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <p id="sheetParticipant" class="text-xs font-medium text-slate-500 truncate"></p>
+          <div class="flex items-center gap-2">
+            <h2 id="sheetSurah" class="text-base font-bold text-slate-900 truncate"></h2>
+            <span id="sheetProgress" class="shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500"></span>
+          </div>
+        </div>
+        <button id="sheetCloseBtn" type="button" aria-label="Tutup" class="w-8 h-8 shrink-0 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+
+      <!-- 4 Indikator Status -->
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Status Hafalan</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-status-opt="baik" id="opt-baik"
+            class="min-h-[42px] rounded-xl font-bold text-sm border-2 transition-all bg-[#d9ead3] text-[#274e13] border-transparent">
+            baik
+          </button>
+          <button type="button" data-status-opt="cukup" id="opt-cukup"
+            class="min-h-[42px] rounded-xl font-bold text-sm border-2 transition-all bg-[#fff2cc] text-[#7f6000] border-transparent">
+            cukup
+          </button>
+          <button type="button" data-status-opt="kurang" id="opt-kurang"
+            class="min-h-[42px] rounded-xl font-bold text-sm border-2 transition-all bg-[#990000] text-white border-transparent">
+            kurang
+          </button>
+          <button type="button" data-status-opt="belum" id="opt-belum"
+            class="min-h-[42px] rounded-xl font-bold text-sm border-2 transition-all bg-slate-100 text-slate-600 border-transparent">
+            belum
+          </button>
+        </div>
+      </div>
+
+      <!-- Screener & Waktu -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div>
+          <label
