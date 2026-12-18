@@ -46,8 +46,8 @@
           <h1 class="text-base font-bold text-slate-900 tracking-tight truncate">Catatan Hafalan</h1>
           <button id="syncBadge" type="button" title="Status koneksi & pengaturan Firebase"
             class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 active:scale-95">
-            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-            Memuat...
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            Siap
           </button>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -147,4 +147,1308 @@
       <!-- Screener & Waktu -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div>
-          <label
+          <label for="sheetScreenerInput" class="block text-xs font-semibold text-slate-600 mb-1">Nama Screener</label>
+          <input id="sheetScreenerInput" type="text" placeholder="Ketik nama penyimak..."
+            class="w-full h-10 px-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:border-emerald-500" />
+          <div id="sheetScreenerChips" class="flex flex-wrap gap-1 mt-1.5"></div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="sheetTimeInput" class="text-xs font-semibold text-slate-600">Waktu Setoran</label>
+            <button id="btnTimeNow" type="button" class="text-[11px] font-semibold text-emerald-700">Sekarang</button>
+          </div>
+          <input id="sheetTimeInput" type="datetime-local"
+            class="w-full h-10 px-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:border-emerald-500" />
+        </div>
+      </div>
+
+      <!-- Catatan Per Surah -->
+      <div>
+        <label for="sheetNoteInput" class="block text-xs font-semibold text-slate-600 mb-1">Catatan Surah</label>
+        <div id="sheetQuickNotes" class="flex flex-wrap gap-1.5 mb-2">
+          <button type="button" data-note="Lancar" class="px-2.5 py-1 rounded-full bg-slate-100 text-[11px] font-medium text-slate-700">+ Lancar</button>
+          <button type="button" data-note="Perbaiki tajwid" class="px-2.5 py-1 rounded-full bg-slate-100 text-[11px] font-medium text-slate-700">+ Perbaiki Tajwid</button>
+          <button type="button" data-note="Makhraj" class="px-2.5 py-1 rounded-full bg-slate-100 text-[11px] font-medium text-slate-700">+ Makhraj</button>
+          <button type="button" data-note="Ulangi ayat" class="px-2.5 py-1 rounded-full bg-slate-100 text-[11px] font-medium text-slate-700">+ Ulangi Ayat</button>
+        </div>
+        <textarea id="sheetNoteInput" rows="2" placeholder="Catatan khusus surah ini..."
+          class="w-full p-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:border-emerald-500"></textarea>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button id="btnSaveSheet" type="button" class="flex-1 min-h-[44px] rounded-xl bg-emerald-600 text-white font-bold text-sm active:scale-95 disabled:opacity-60">
+          Simpan
+        </button>
+        <button id="btnSaveNext" type="button" class="flex-1 min-h-[44px] rounded-xl bg-slate-900 text-white font-bold text-sm active:scale-95 disabled:opacity-60">
+          Simpan &amp; Lanjut →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Peserta -->
+  <div id="modalParticipant" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-4" data-modal-backdrop>
+    <div class="bg-white rounded-2xl w-full max-w-sm p-4 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Tambah Peserta</h3>
+        <button type="button" data-close-modal="modalParticipant" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold text-sm">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">Masukkan satu atau banyak nama (pisahkan tiap nama dengan baris baru).</p>
+      <textarea id="inputNewNames" rows="5" placeholder="Contoh:&#10;Ahmad Fauzi&#10;Siti Aisyah"
+        class="w-full p-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:border-emerald-500"></textarea>
+      <button id="btnAddParticipants" type="button" class="w-full min-h-[42px] rounded-xl bg-emerald-600 text-white font-bold text-sm disabled:opacity-60">Tambahkan</button>
+    </div>
+  </div>
+
+  <!-- Modal Edit / Hapus Peserta -->
+  <div id="modalEditParticipant" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-4" data-modal-backdrop>
+    <div class="bg-white rounded-2xl w-full max-w-sm p-4 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Edit Peserta</h3>
+        <button type="button" data-close-modal="modalEditParticipant" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold text-sm">✕</button>
+      </div>
+      <input id="inputEditParticipantName" type="text" placeholder="Nama peserta..."
+        class="w-full h-10 px-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:border-emerald-500" />
+      <div class="flex gap-2">
+        <button id="btnDeleteParticipant" type="button" class="px-4 min-h-[42px] rounded-xl bg-red-50 text-red-700 border border-red-200 font-bold text-sm">Hapus</button>
+        <button id="btnSaveParticipantName" type="button" class="flex-1 min-h-[42px] rounded-xl bg-emerald-600 text-white font-bold text-sm">Simpan Nama</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Kelola Surah -->
+  <div id="modalSurah" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-4" data-modal-backdrop>
+    <div class="bg-white rounded-2xl w-full max-w-sm p-4 space-y-3 max-h-[85dvh] overflow-y-auto shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Daftar Target Surah</h3>
+        <button type="button" data-close-modal="modalSurah" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold text-sm">✕</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="inputNewSurah" type="text" placeholder="Nama surah / ayat..."
+          class="flex-1 min-w-0 h-10 px-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:border-emerald-500" />
+        <button id="btnAddSurah" type="button" class="px-4 rounded-xl bg-emerald-600 text-white font-bold text-xs shrink-0">Tambah</button>
+      </div>
+      <div id="surahListManage" class="divide-y divide-slate-100"></div>
+    </div>
+  </div>
+
+  <!-- Modal Kelola Screener -->
+  <div id="modalScreener" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-4" data-modal-backdrop>
+    <div class="bg-white rounded-2xl w-full max-w-sm p-4 space-y-3 max-h-[85dvh] overflow-y-auto shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Kelola Screener</h3>
+        <button type="button" data-close-modal="modalScreener" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold text-sm">✕</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="inputNewScreener" type="text" placeholder="Contoh: Ust. Farhan"
+          class="flex-1 min-w-0 h-10 px-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:border-emerald-500" />
+        <button id="btnAddScreener" type="button" class="px-4 rounded-xl bg-emerald-600 text-white font-bold text-xs shrink-0">Tambah</button>
+      </div>
+      <div id="screenerListManage" class="divide-y divide-slate-100"></div>
+    </div>
+  </div>
+
+  <!-- Modal Ekspor & Backup -->
+  <div id="modalExport" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-4" data-modal-backdrop>
+    <div class="bg-white rounded-2xl w-full max-w-sm p-4 space-y-2.5 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Ekspor &amp; Cadangan</h3>
+        <button type="button" data-close-modal="modalExport" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold text-sm">✕</button>
+      </div>
+      <button id="btnCopyWA" type="button" class="w-full min-h-[42px] rounded-xl bg-emerald-600 text-white font-bold text-sm">
+        Salin Rekap WhatsApp (Semua)
+      </button>
+      <button id="btnDownloadCSV" type="button" class="w-full min-h-[42px] rounded-xl bg-slate-100 text-slate-800 border border-slate-300 font-bold text-sm">
+        Unduh CSV (Excel)
+      </button>
+      <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100">
+        <button id="btnBackupJSON" type="button" class="min-h-[40px] rounded-xl bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs">
+          Backup JSON
+        </button>
+        <label class="min-h-[40px] rounded-xl bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs flex items-center justify-center cursor-pointer">
+          Restore JSON
+          <input id="inputRestoreJSON" type="file" accept="application/json,.json" class="hidden" />
+        </label>
+      </div>
+      <p id="exportStats" class="text-[11px] text-center text-slate-400 pt-1"></p>
+    </div>
+  </div>
+
+  <!-- Modal Status Koneksi & Setup Firebase -->
+  <div id="modalConnection" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-4" data-modal-backdrop>
+    <div class="bg-white rounded-2xl w-full max-w-sm p-4 space-y-3 max-h-[88dvh] overflow-y-auto shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Koneksi Realtime</h3>
+        <button type="button" data-close-modal="modalConnection" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold text-sm">✕</button>
+      </div>
+      <div id="connectionInfo" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1"></div>
+      <div id="quickConfigBox" class="space-y-2">
+        <label for="inputQuickConfig" class="block text-xs font-semibold text-slate-600">
+          Tempel <code>firebaseConfig</code> untuk uji di perangkat ini:
+        </label>
+        <textarea id="inputQuickConfig" rows="5" placeholder='const firebaseConfig = {&#10;  apiKey: "...",&#10;  projectId: "...",&#10;  appId: "..."&#10;};'
+          class="w-full p-2.5 rounded-xl border border-slate-300 font-mono text-[11px] focus:outline-none focus:border-emerald-500"></textarea>
+        <div class="flex gap-2">
+          <button id="btnClearLocalConfig" type="button" class="px-3 min-h-[40px] rounded-xl bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-xs hidden">
+            Reset
+          </button>
+          <button id="btnSaveQuickConfig" type="button" class="flex-1 min-h-[40px] rounded-xl bg-emerald-600 text-white font-bold text-xs">
+            Simpan &amp; Muat Ulang
+          </button>
+        </div>
+        <p class="text-[10px] text-slate-400 leading-relaxed">
+          Agar otomatis terhubung di HP screener lain, tempel <code>const firebaseConfig = { ... };</code> di blok config dalam <code>index.html</code> pada repo GitHub kamu.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity max-w-[90vw] text-center"></div>
+
+  <!-- Penangkap error khusus blok firebaseConfig -->
+  <script>
+    window.__cfgGuardActive = true;
+    window.__cfgSyntaxError = null;
+    window.addEventListener('error', function (e) {
+      if (window.__cfgGuardActive && !window.__cfgSyntaxError) {
+        window.__cfgSyntaxError = (e && e.message) ? e.message : 'Syntax error pada firebaseConfig';
+      }
+    });
+  </script>
+
+  <!-- =========================================================================
+       TEMPEL_FIREBASE_CONFIG_DISINI
+       Ganti isi blok di bawah dengan "const firebaseConfig = { ... };" milikmu
+       (persis dari Firebase Console)
+       ========================================================================= -->
+  <script>
+    const firebaseConfig = {
+      apiKey: "PASTE_API_KEY_DISINI",
+      authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+      projectId: "PASTE_PROJECT_ID",
+      storageBucket: "PASTE_PROJECT_ID.firebasestorage.app",
+      messagingSenderId: "PASTE_SENDER_ID",
+      appId: "PASTE_APP_ID"
+    };
+  </script>
+
+  <script>
+    window.__cfgGuardActive = false;
+  </script>
+
+  <!-- Script Utama Aplikasi (selalu aktif walau Firebase offline/error) -->
+  <script>
+    (function () {
+      const LS_KEYS = {
+        config: 'hafalan_firebase_config_v1',
+        meta: 'hafalan_local_meta_v1',
+        participants: 'hafalan_local_participants_v1',
+        screener: 'hafalan_active_screener_v1',
+        view: 'hafalan_view_mode_v1'
+      };
+
+      const DEFAULT_SURAHS = ['Ali Imron 104', 'Ali Imron 110', 'An-Nisa 9', 'As-Shaf 1-4', 'Al-Maun'];
+      const DEFAULT_SCREENERS = ['Ust. Ahmad', 'Kak Rina', 'Bu Siti'];
+      const STATUS_ORDER = ['baik', 'cukup', 'kurang', 'belum'];
+      const STATUS_STYLE = {
+        baik:   'bg-[#d9ead3] text-[#274e13] border-[#b6d7a8]',
+        cukup:  'bg-[#fff2cc] text-[#7f6000] border-[#ffe599]',
+        kurang: 'bg-[#990000] text-white border-[#7f0000]',
+        belum:  'bg-slate-100 text-slate-600 border-slate-300'
+      };
+
+      const lsGet = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+      const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
+      const lsDel = (k) => { try { localStorage.removeItem(k); } catch (_) {} };
+
+      let surahs = [...DEFAULT_SURAHS];
+      let screeners = [...DEFAULT_SCREENERS];
+      let participants = [];
+      let activeScreener = lsGet(LS_KEYS.screener) || DEFAULT_SCREENERS[0];
+      let currentView = lsGet(LS_KEYS.view) || (window.innerWidth < 640 ? 'card' : 'table');
+      let editing = { participantId: null, surahIndex: 0, status: 'baik' };
+      let editingParticipantId = null;
+
+      let useFirebase = false;
+      let configSource = 'none'; // 'file' | 'local' | 'none'
+      let activeConfig = null;
+      let fs = null;
+      let db = null;
+      let metaRef = null;
+      let sdkLoadError = null;
+      let lastError = null;
+      let isMetaPending = false;
+      let isPartPending = false;
+      let isFromCache = true;
+      let hasServerAck = false;
+      let serverTimedOut = false;
+      let connectTimer = null;
+
+      const $ = (id) => document.getElementById(id);
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function readFileConfig() {
+        try { if (typeof firebaseConfig !== 'undefined') return firebaseConfig; } catch (_) {}
+        try { if (typeof DEFAULT_FIREBASE_CONFIG !== 'undefined') return DEFAULT_FIREBASE_CONFIG; } catch (_) {}
+        return null;
+      }
+
+      function isValidConfig(cfg) {
+        return Boolean(
+          cfg &&
+          typeof cfg.apiKey === 'string' && cfg.apiKey.trim() && !cfg.apiKey.includes('PASTE_') &&
+          typeof cfg.projectId === 'string' && cfg.projectId.trim() && !cfg.projectId.includes('PASTE_') &&
+          typeof cfg.appId === 'string' && cfg.appId.trim() && !cfg.appId.includes('PASTE_')
+        );
+      }
+
+      function parseFirebaseConfigText(raw) {
+        const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'measurementId', 'databaseURL'];
+        const cfg = {};
+        for (const k of keys) {
+          const re = new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`);
+          const m = String(raw || '').match(re);
+          if (m) cfg[k] = m[1].trim();
+        }
+        return isValidConfig(cfg) ? cfg : null;
+      }
+
+      function resolveConfig() {
+        const fileCfg = readFileConfig();
+        if (isValidConfig(fileCfg)) {
+          configSource = 'file';
+          return fileCfg;
+        }
+        try {
+          const saved = JSON.parse(lsGet(LS_KEYS.config) || 'null');
+          if (isValidConfig(saved)) {
+            configSource = 'local';
+            return saved;
+          }
+        } catch (_) {}
+        configSource = 'none';
+        return null;
+      }
+
+      function loadLocalData() {
+        try {
+          const m = JSON.parse(lsGet(LS_KEYS.meta) || 'null');
+          if (m) {
+            if (Array.isArray(m.surahs) && m.surahs.length) surahs = m.surahs;
+            if (Array.isArray(m.screeners) && m.screeners.length) screeners = m.screeners;
+          }
+          const p = JSON.parse(lsGet(LS_KEYS.participants) || 'null');
+          if (Array.isArray(p)) participants = p;
+        } catch (_) {}
+        if (!screeners.includes(activeScreener) && screeners.length) {
+          activeScreener = screeners[0];
+        }
+      }
+
+      function persistLocalData() {
+        lsSet(LS_KEYS.meta, JSON.stringify({ surahs, screeners }));
+        lsSet(LS_KEYS.participants, JSON.stringify(participants));
+      }
+
+      function genId() {
+        return (typeof crypto !== 'undefined' && crypto.randomUUID)
+          ? crypto.randomUUID().slice(0, 12)
+          : `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+      }
+
+      function setBadge(classes, dotClass, text, pulse) {
+        const badge = $('syncBadge');
+        badge.className = `shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold active:scale-95 ${classes}`;
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dotClass}${pulse ? ' animate-pulse' : ''}"></span> ${escapeHtml(text)}`;
+      }
+
+      function updateSyncBadge() {
+        if (window.__cfgSyntaxError && configSource !== 'local') {
+          setBadge('bg-red-100 text-red-800', 'bg-red-500', 'Error Config', false);
+          return;
+        }
+        if (sdkLoadError) {
+          setBadge('bg-red-100 text-red-800', 'bg-red-500', 'SDK Gagal', false);
+          return;
+        }
+        if (!useFirebase) {
+          setBadge('bg-amber-100 text-amber-800', 'bg-amber-500', 'Mode Lokal', false);
+          return;
+        }
+        if (lastError) {
+          const label = lastError.code === 'permission-denied' ? 'Izin Ditolak' : 'Cek Config';
+          setBadge('bg-red-100 text-red-800', 'bg-red-500', label, false);
+          return;
+        }
+        if (!navigator.onLine) {
+          setBadge('bg-slate-200 text-slate-700', 'bg-slate-500', 'Offline', false);
+          return;
+        }
+        if (isMetaPending || isPartPending) {
+          setBadge('bg-amber-100 text-amber-800', 'bg-amber-500', 'Menyimpan...', true);
+          return;
+        }
+        if (serverTimedOut && !hasServerAck) {
+          setBadge('bg-amber-100 text-amber-800', 'bg-amber-500', 'Cek Koneksi', false);
+          return;
+        }
+        if (!hasServerAck && isFromCache) {
+          setBadge('bg-amber-100 text-amber-800', 'bg-amber-500', 'Menghubungkan...', true);
+          return;
+        }
+        setBadge('bg-emerald-100 text-emerald-800', 'bg-emerald-500', 'Live Sync', false);
+      }
+
+      function handleDbError(err, fallbackMsg) {
+        console.error(err);
+        lastError = err;
+        updateSyncBadge();
+        if (err && err.code === 'permission-denied') {
+          showToast('Akses Firestore ditolak. Cek Rules di Firebase.');
+        } else if (err && err.code === 'not-found') {
+          showToast('Data sudah dihapus di perangkat lain.');
+        } else {
+          showToast(fallbackMsg || 'Gagal menyimpan perubahan.');
+        }
+      }
+
+      async function commitOpsInChunks(ops) {
+        const CHUNK = 400;
+        for (let i = 0; i < ops.length; i += CHUNK) {
+          const batch = fs.writeBatch(db);
+          ops.slice(i, i + CHUNK).forEach((fn) => fn(batch));
+          await batch.commit();
+        }
+      }
+
+      async function initBackend() {
+        activeConfig = resolveConfig();
+        if (!activeConfig) {
+          useFirebase = false;
+          loadLocalData();
+          updateSyncBadge();
+          render();
+          return;
+        }
+
+        // Tandai sedang menghubungkan, UI tetap 100% bisa diklik
+        useFirebase = true;
+        updateSyncBadge();
+
+        connectTimer = setTimeout(() => {
+          if (!hasServerAck && !lastError && !sdkLoadError && useFirebase) {
+            serverTimedOut = true;
+            updateSyncBadge();
+          }
+        }, 10000);
+
+        try {
+          const [appMod, fsMod] = await Promise.all([
+            import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
+          ]);
+          fs = fsMod;
+          const app = appMod.initializeApp(activeConfig);
+          try {
+            db = fs.initializeFirestore(app, {
+              localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() })
+            });
+          } catch (_) {
+            db = fs.getFirestore(app);
+          }
+
+          metaRef = fs.doc(db, 'hafalan_meta', 'config');
+
+          fs.onSnapshot(metaRef, { includeMetadataChanges: true }, async (snap) => {
+            lastError = null;
+            isMetaPending = snap.metadata.hasPendingWrites;
+            if (!snap.metadata.fromCache) {
+              hasServerAck = true;
+              serverTimedOut = false;
+              clearTimeout(connectTimer);
+            }
+            isFromCache = snap.metadata.fromCache;
+            updateSyncBadge();
+
+            if (snap.exists()) {
+              const data = snap.data();
+              if (Array.isArray(data.surahs) && data.surahs.length) surahs = data.surahs;
+              if (Array.isArray(data.screeners) && data.screeners.length) screeners = data.screeners;
+              if (!screeners.includes(activeScreener) && screeners.length) {
+                activeScreener = screeners[0];
+              }
+              render();
+            } else if (!snap.metadata.fromCache) {
+              try {
+                await fs.setDoc(metaRef, { surahs, screeners }, { merge: true });
+              } catch (err) {
+                handleDbError(err, 'Gagal inisialisasi konfigurasi.');
+              }
+            }
+          }, (err) => handleDbError(err, 'Gagal memuat konfigurasi Firebase.'));
+
+          fs.onSnapshot(fs.collection(db, 'hafalan_participants'), { includeMetadataChanges: true }, (snapshot) => {
+            lastError = null;
+            isPartPending = snapshot.metadata.hasPendingWrites;
+            if (!snapshot.metadata.fromCache) {
+              hasServerAck = true;
+              serverTimedOut = false;
+              clearTimeout(connectTimer);
+            }
+            isFromCache = snapshot.metadata.fromCache;
+            updateSyncBadge();
+
+            const list = [];
+            snapshot.forEach((d) => list.push({ id: d.id, ...d.data() }));
+            list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            participants = list;
+            render();
+          }, (err) => handleDbError(err, 'Gagal memuat data peserta.'));
+        } catch (err) {
+          console.error(err);
+          clearTimeout(connectTimer);
+          sdkLoadError = err;
+          useFirebase = false;
+          loadLocalData();
+          updateSyncBadge();
+          render();
+        }
+      }
+
+      function nowLocalISO() {
+        const d = new Date();
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+        return d.toISOString().slice(0, 16);
+      }
+
+      function formatShortTime(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        const tgl = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+        const jam = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        return `${tgl}, ${jam}`;
+      }
+
+      function showToast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.remove('opacity-0');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => t.classList.add('opacity-0'), 2400);
+      }
+
+      async function safeCopy(text, okMsg) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            throw new Error('fallback');
+          }
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        showToast(okMsg);
+      }
+
+      function setView(v) {
+        currentView = v === 'table' ? 'table' : 'card';
+        lsSet(LS_KEYS.view, currentView);
+        $('btnViewTable').className = currentView === 'table'
+          ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm'
+          : 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-500';
+        $('btnViewCard').className = currentView === 'card'
+          ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm'
+          : 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-500';
+        render();
+      }
+
+      function setActiveScreener(name) {
+        activeScreener = name;
+        lsSet(LS_KEYS.screener, name);
+        renderScreenerBar();
+      }
+
+      function renderScreenerBar() {
+        $('screenerBar').innerHTML = screeners.map((s) => {
+          const active = s === activeScreener;
+          return `<button type="button" data-action="set-screener" data-name="${escapeHtml(s)}"
+            class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all ${active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'}">
+            ${escapeHtml(s)}
+          </button>`;
+        }).join('');
+      }
+
+      function getFilteredWithNumber() {
+        const q = $('searchInput').value.trim().toLowerCase();
+        const stFilter = $('filterStatus').value;
+        return participants
+          .map((p, idx) => ({ p, no: idx + 1 }))
+          .filter(({ p }) => {
+            if (q && !(p.name || '').toLowerCase().includes(q)) return false;
+            if (stFilter === 'all') return true;
+            return surahs.some((s) => {
+              const st = ((p.records && p.records[s]) || {}).status || 'belum';
+              return st === stFilter;
+            });
+          });
+      }
+
+      function render() {
+        renderScreenerBar();
+        const rows = getFilteredWithNumber();
+        const hasRows = rows.length > 0;
+
+        $('viewTable').classList.toggle('hidden', !hasRows || currentView !== 'table');
+        $('viewCard').classList.toggle('hidden', !hasRows || currentView !== 'card');
+        $('emptyState').classList.toggle('hidden', hasRows);
+        if (!hasRows) {
+          $('emptyState').innerHTML = participants.length === 0
+            ? 'Belum ada data peserta. Ketuk <b>+ Nama</b> untuk memulai.'
+            : 'Tidak ada peserta yang cocok dengan pencarian atau filter.';
+          return;
+        }
+
+        if (currentView === 'table') {
+          $('tableHead').innerHTML = `
+            <tr class="text-xs font-bold text-slate-700">
+              <th class="sticky-header-no bg-slate-100 w-10 min-w-[40px] max-w-[40px] py-2.5 px-1.5 text-center border-b border-r border-slate-300">NO</th>
+              <th class="sticky-header-name bg-slate-100 w-[136px] min-w-[136px] max-w-[136px] py-2.5 px-2.5 border-b border-r border-slate-300">NAMA</th>
+              ${surahs.map((s) => `<th class="sticky-header-surah bg-slate-100 min-w-[136px] py-2.5 px-2 text-center border-b border-r border-slate-200">${escapeHtml(s)}</th>`).join('')}
+            </tr>`;
+
+          $('tableBody').innerHTML = rows.map(({ p, no }) => `
+            <tr class="bg-white">
+              <td class="sticky-col-no bg-white py-2 px-1.5 text-center text-xs font-semibold text-slate-500 border-b border-r border-slate-200 align-top">${no}</td>
+              <td class="sticky-col-name bg-white py-2 px-2.5 border-b border-r border-slate-300 align-top">
+                <button type="button" data-action="edit-participant" data-pid="${escapeHtml(p.id)}"
+                  class="text-left w-full text-xs font-bold text-slate-900 leading-snug hover:text-emerald-700 break-words">
+                  ${escapeHtml(p.name)}
+                </button>
+              </td>
+              ${surahs.map((s, sIdx) => {
+                const rec = (p.records && p.records[s]) || { status: 'belum', note: '', screener: '', updatedAt: '' };
+                const st = STATUS_ORDER.includes(rec.status) ? rec.status : 'belum';
+                const metaInfo = [rec.screener, formatShortTime(rec.updatedAt)].filter(Boolean).join(' • ');
+                return `
+                  <td class="py-1.5 px-2 border-b border-r border-slate-200 align-top">
+                    <div class="flex items-center gap-1">
+                      <button type="button" data-action="cycle" data-pid="${escapeHtml(p.id)}" data-sidx="${sIdx}"
+                        class="flex-1 h-7 rounded-full border text-[11px] font-bold tracking-wide active:scale-95 ${STATUS_STYLE[st]}">
+                        ${st}
+                      </button>
+                      <button type="button" data-action="sheet" data-pid="${escapeHtml(p.id)}" data-sidx="${sIdx}" aria-label="Detail &amp; catatan"
+                        class="w-7 h-7 rounded-full flex items-center justify-center border text-xs shrink-0 ${rec.note ? 'bg-blue-50 border-blue-300 text-blue-600' : 'bg-slate-50 border-slate-200 text-slate-400'}">
+                        ✎
+                      </button>
+                    </div>
+                    ${rec.note ? `<p data-action="sheet" data-pid="${escapeHtml(p.id)}" data-sidx="${sIdx}" class="mt-1 text-[10px] text-slate-600 line-clamp-1 cursor-pointer">${escapeHtml(rec.note)}</p>` : ''}
+                    ${metaInfo ? `<p class="mt-0.5 text-[9px] text-slate-400 truncate">${escapeHtml(metaInfo)}</p>` : ''}
+                  </td>`;
+              }).join('')}
+            </tr>`).join('');
+        } else {
+          $('viewCard').innerHTML = rows.map(({ p, no }) => {
+            const counts = { baik: 0, cukup: 0, kurang: 0, belum: 0 };
+            surahs.forEach((s) => {
+              const st = ((p.records && p.records[s]) || {}).status || 'belum';
+              counts[STATUS_ORDER.includes(st) ? st : 'belum'] += 1;
+            });
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <button type="button" data-action="edit-participant" data-pid="${escapeHtml(p.id)}" class="flex items-center gap-2 min-w-0 text-left">
+                    <span class="w-6 h-6 shrink-0 rounded-full bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center">${no}</span>
+                    <h3 class="font-bold text-sm text-slate-900 truncate">${escapeHtml(p.name)}</h3>
+                  </button>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="text-[10px] font-semibold text-slate-500">
+                      ${counts.baik}B · ${counts.cukup}C · ${counts.kurang}K
+                    </span>
+                    <button type="button" data-action="wa-one" data-pid="${escapeHtml(p.id)}" title="Salin rekap WA peserta ini"
+                      class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold active:scale-95">
+                      WA
+                    </button>
+                  </div>
+                </div>
+                <div class="divide-y divide-slate-100">
+                  ${surahs.map((s, sIdx) => {
+                    const rec = (p.records && p.records[s]) || { status: 'belum', note: '', screener: '', updatedAt: '' };
+                    const st = STATUS_ORDER.includes(rec.status) ? rec.status : 'belum';
+                    const metaInfo = [rec.screener, formatShortTime(rec.updatedAt)].filter(Boolean).join(' • ');
+                    return `
+                      <div class="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2">
+                        <div data-action="sheet" data-pid="${escapeHtml(p.id)}" data-sidx="${sIdx}" class="flex-1 min-w-0 cursor-pointer">
+                          <p class="text-xs font-semibold text-slate-800">${escapeHtml(s)}</p>
+                          ${rec.note ? `<p class="text-[11px] text-slate-500 truncate">${escapeHtml(rec.note)}</p>` : ''}
+                          ${metaInfo ? `<p class="text-[10px] text-slate-400 truncate">${escapeHtml(metaInfo)}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <button type="button" data-action="cycle" data-pid="${escapeHtml(p.id)}" data-sidx="${sIdx}"
+                            class="min-w-[68px] h-8 px-2.5 rounded-full border text-xs font-bold active:scale-95 ${STATUS_STYLE[st]}">
+                            ${st}
+                          </button>
+                          <button type="button" data-action="sheet" data-pid="${escapeHtml(p.id)}" data-sidx="${sIdx}" aria-label="Detail &amp; catatan"
+                            class="w-8 h-8 rounded-full border flex items-center justify-center text-xs ${rec.note ? 'bg-blue-50 border-blue-300 text-blue-600' : 'bg-slate-50 border-slate-200 text-slate-400'}">
+                            ✎
+                          </button>
+                        </div>
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>`;
+          }).join('');
+        }
+      }
+
+      async function saveRecord(participantId, surahName, recordPayload) {
+        if (useFirebase && fs && db) {
+          await fs.updateDoc(
+            fs.doc(db, 'hafalan_participants', participantId),
+            new fs.FieldPath('records', surahName),
+            recordPayload
+          );
+        } else {
+          const p = participants.find((x) => x.id === participantId);
+          if (!p) throw new Error('Peserta tidak ditemukan.');
+          if (!p.records) p.records = {};
+          p.records[surahName] = recordPayload;
+          persistLocalData();
+          render();
+        }
+      }
+
+      async function cycleStatus(participantId, surahIdx) {
+        const p = participants.find((x) => x.id === participantId);
+        const surahName = surahs[surahIdx];
+        if (!p || !surahName) return;
+        const cur = (p.records && p.records[surahName]) || { status: 'belum', note: '' };
+        const curIdx = STATUS_ORDER.indexOf(cur.status || 'belum');
+        const nextStatus = STATUS_ORDER[(curIdx + 1) % STATUS_ORDER.length];
+
+        try {
+          await saveRecord(participantId, surahName, {
+            status: nextStatus,
+            note: cur.note || '',
+            screener: activeScreener,
+            updatedAt: nowLocalISO()
+          });
+        } catch (err) {
+          handleDbError(err, 'Gagal memperbarui status.');
+        }
+      }
+
+      function openSheet(participantId, surahIndex) {
+        const p = participants.find((x) => x.id === participantId);
+        const surahName = surahs[surahIndex];
+        if (!p || !surahName) return;
+        const rec = (p.records && p.records[surahName]) || { status: 'belum', note: '', screener: '', updatedAt: '' };
+
+        editing = {
+          participantId,
+          surahIndex,
+          status: STATUS_ORDER.includes(rec.status) ? rec.status : 'belum'
+        };
+        $('sheetParticipant').textContent = p.name;
+        $('sheetSurah').textContent = surahName;
+        $('sheetProgress').textContent = `${surahIndex + 1}/${surahs.length}`;
+        $('sheetNoteInput').value = rec.note || '';
+        $('sheetScreenerInput').value = rec.screener || activeScreener;
+        $('sheetTimeInput').value = rec.updatedAt || nowLocalISO();
+        $('btnSaveNext').textContent = surahIndex + 1 < surahs.length ? 'Simpan & Lanjut →' : 'Simpan & Tutup';
+
+        $('sheetScreenerChips').innerHTML = screeners.map((sc, i) => `
+          <button type="button" data-pick-screener="${i}"
+            class="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-semibold text-slate-600">
+            ${escapeHtml(sc)}
+          </button>`).join('');
+
+        selectSheetStatus(editing.status);
+        $('sheetBackdrop').classList.remove('hidden');
+        $('bottomSheet').classList.remove('translate-y-full');
+      }
+
+      function closeSheet() {
+        $('bottomSheet').classList.add('translate-y-full');
+        $('sheetBackdrop').classList.add('hidden');
+      }
+
+      function selectSheetStatus(st) {
+        editing.status = st;
+        STATUS_ORDER.forEach((item) => {
+          const el = $(`opt-${item}`);
+          el.classList.toggle('border-slate-900', item === st);
+          el.classList.toggle('scale-[1.02]', item === st);
+          el.classList.toggle('border-transparent', item !== st);
+        });
+      }
+
+      async function saveSheet(goNext) {
+        const { participantId, surahIndex, status } = editing;
+        const surahName = surahs[surahIndex];
+        if (!surahName) return;
+
+        const note = $('sheetNoteInput').value.trim();
+        const screener = $('sheetScreenerInput').value.trim() || activeScreener;
+        const updatedAt = $('sheetTimeInput').value || nowLocalISO();
+
+        $('btnSaveSheet').disabled = true;
+        $('btnSaveNext').disabled = true;
+        try {
+          if (screener && !screeners.includes(screener)) {
+            if (useFirebase && fs && db) {
+              await fs.setDoc(metaRef, { screeners: fs.arrayUnion(screener) }, { merge: true });
+            } else {
+              screeners.push(screener);
+              persistLocalData();
+            }
+          }
+          await saveRecord(participantId, surahName, { status, note, screener, updatedAt });
+          showToast(useFirebase && fs ? 'Tersimpan & tersinkron' : 'Tersimpan di perangkat');
+          if (goNext && surahIndex + 1 < surahs.length) {
+            openSheet(participantId, surahIndex + 1);
+          } else {
+            closeSheet();
+          }
+        } catch (err) {
+          handleDbError(err, 'Gagal menyimpan setoran.');
+        } finally {
+          $('btnSaveSheet').disabled = false;
+          $('btnSaveNext').disabled = false;
+        }
+      }
+
+      function openModal(id) {
+        $(id).classList.remove('hidden');
+        if (id === 'modalSurah') renderSurahManage();
+        if (id === 'modalScreener') renderScreenerManage();
+        if (id === 'modalExport') {
+          $('exportStats').textContent = `Total: ${participants.length} peserta · ${surahs.length} surah`;
+        }
+        if (id === 'modalConnection') renderConnectionModal();
+      }
+
+      function closeModal(id) {
+        $(id).classList.add('hidden');
+      }
+
+      function closeAllOverlays() {
+        if (!$('sheetBackdrop').classList.contains('hidden')) closeSheet();
+        document.querySelectorAll('[data-modal-backdrop]').forEach((el) => el.classList.add('hidden'));
+      }
+
+      function renderConnectionModal() {
+        const info = $('connectionInfo');
+        if (window.__cfgSyntaxError && configSource !== 'local') {
+          info.innerHTML = `
+            <p class="font-bold text-red-700">Error penulisan firebaseConfig di index.html</p>
+            <p class="font-mono text-[11px] break-all">${escapeHtml(window.__cfgSyntaxError)}</p>
+            <p>Cek tanda koma, tanda kutip, dan kurung kurawal pada blok config di GitHub.</p>`;
+        } else if (sdkLoadError) {
+          info.innerHTML = `
+            <p class="font-bold text-red-700">Gagal memuat SDK Firebase dari internet</p>
+            <p class="font-mono text-[11px] break-all">${escapeHtml(sdkLoadError.message || String(sdkLoadError))}</p>
+            <p>Pastikan koneksi lancar, tidak diblokir adblock/firewall, dan halaman dibuka lewat <code>https://</code>.</p>`;
+        } else if (useFirebase && lastError) {
+          const hint = lastError.code === 'permission-denied'
+            ? 'Firestore Rules menolak akses. Jika Test Mode 30 hari habis, perbarui Rules di Firebase Console.'
+            : 'Periksa kembali apakah apiKey, projectId, dan appId sudah benar.';
+          info.innerHTML = `
+            <p class="font-bold text-red-700">Gagal sinkron (${escapeHtml(lastError.code || 'error')})</p>
+            <p>${escapeHtml(hint)}</p>`;
+        } else if (useFirebase && serverTimedOut && !hasServerAck) {
+          info.innerHTML = `
+            <p class="font-bold text-amber-700">Belum ada balasan dari server Firebase</p>
+            <p>Project ID: <b>${escapeHtml(activeConfig.projectId)}</b></p>
+            <p>Pastikan <b>Firestore Database</b> sudah dibuat di Firebase Console dan koneksi internet stabil.</p>`;
+        } else if (useFirebase) {
+          info.innerHTML = `
+            <p class="font-bold text-emerald-700">${hasServerAck ? 'Terhubung ke Firebase' : 'Menghubungkan ke Firebase...'} (${escapeHtml(configSource === 'file' ? 'dari index.html' : 'uji lokal browser')})</p>
+            <p>Project ID: <b>${escapeHtml(activeConfig.projectId)}</b></p>
+            <p>Status jaringan: <b>${navigator.onLine ? 'Online' : 'Offline (cache aktif)'}</b></p>`;
+        } else {
+          info.innerHTML = `
+            <p class="font-bold text-amber-700">Mode Lokal (belum realtime)</p>
+            <p>Data hanya tersimpan di perangkat ini karena <code>firebaseConfig</code> belum diisi di <code>index.html</code>.</p>`;
+        }
+
+        $('quickConfigBox').classList.toggle('hidden', configSource === 'file' && !lastError && !serverTimedOut && !sdkLoadError);
+        $('btnClearLocalConfig').classList.toggle('hidden', configSource !== 'local');
+      }
+
+      async function addParticipants() {
+        const names = $('inputNewNames').value.split('\n').map((n) => n.trim()).filter(Boolean);
+        if (!names.length) return;
+        const btn = $('btnAddParticipants');
+        btn.disabled = true;
+        try {
+          const base = Date.now();
+          if (useFirebase && fs && db) {
+            const ops = names.map((name, i) => (batch) => {
+              const ref = fs.doc(fs.collection(db, 'hafalan_participants'));
+              batch.set(ref, { name, createdAt: base + i, records: {} });
+            });
+            await commitOpsInChunks(ops);
+          } else {
+            names.forEach((name, i) => {
+              participants.push({ id: genId(), name, createdAt: base + i, records: {} });
+            });
+            persistLocalData();
+            render();
+          }
+          $('inputNewNames').value = '';
+          closeModal('modalParticipant');
+          showToast(`${names.length} peserta ditambahkan`);
+        } catch (err) {
+          handleDbError(err, 'Gagal menambahkan peserta.');
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      function openEditParticipant(pid) {
+        const p = participants.find((x) => x.id === pid);
+        if (!p) return;
+        editingParticipantId = pid;
+        $('inputEditParticipantName').value = p.name || '';
+        openModal('modalEditParticipant');
+      }
+
+      async function saveParticipantName() {
+        const newName = $('inputEditParticipantName').value.trim();
+        if (!newName || !editingParticipantId) return;
+        try {
+          if (useFirebase && fs && db) {
+            await fs.updateDoc(fs.doc(db, 'hafalan_participants', editingParticipantId), { name: newName });
+          } else {
+            const p = participants.find((x) => x.id === editingParticipantId);
+            if (p) p.name = newName;
+            persistLocalData();
+            render();
+          }
+          closeModal('modalEditParticipant');
+          showToast('Nama peserta diperbarui');
+        } catch (err) {
+          handleDbError(err, 'Gagal mengubah nama.');
+        }
+      }
+
+      async function deleteParticipant() {
+        const p = participants.find((x) => x.id === editingParticipantId);
+        if (!p) return;
+        if (!confirm(`Hapus peserta "${p.name}" beserta riwayat setorannya?`)) return;
+        try {
+          if (useFirebase && fs && db) {
+            await fs.deleteDoc(fs.doc(db, 'hafalan_participants', p.id));
+          } else {
+            participants = participants.filter((x) => x.id !== p.id);
+            persistLocalData();
+            render();
+          }
+          closeModal('modalEditParticipant');
+          showToast('Peserta dihapus');
+        } catch (err) {
+          handleDbError(err, 'Gagal menghapus peserta.');
+        }
+      }
+
+      function renderSurahManage() {
+        $('surahListManage').innerHTML = surahs.map((s, i) => `
+          <div class="py-2 flex items-center justify-between gap-2 text-sm">
+            <span class="truncate flex-1">${escapeHtml(s)}</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-surah-act="up" data-idx="${i}" ${i === 0 ? 'disabled' : ''} class="w-7 h-7 rounded bg-slate-100 text-xs disabled:opacity-30">↑</button>
+              <button type="button" data-surah-act="down" data-idx="${i}" ${i === surahs.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded bg-slate-100 text-xs disabled:opacity-30">↓</button>
+              <button type="button" data-surah-act="rename" data-idx="${i}" class="w-7 h-7 rounded bg-slate-100 text-xs text-slate-600">✎</button>
+              <button type="button" data-surah-act="remove" data-idx="${i}" class="px-2 h-7 rounded bg-red-50 text-xs text-red-600 font-semibold">Hapus</button>
+            </div>
+          </div>`).join('');
+      }
+
+      async function addSurah() {
+        const val = $('inputNewSurah').value.trim();
+        if (!val) return;
+        if (surahs.includes(val)) return showToast('Surah sudah ada.');
+        try {
+          if (useFirebase && fs && db) {
+            await fs.setDoc(metaRef, { surahs: fs.arrayUnion(val) }, { merge: true });
+          } else {
+            surahs.push(val);
+            persistLocalData();
+            render();
+          }
+          $('inputNewSurah').value = '';
+          renderSurahManage();
+          showToast('Surah ditambahkan');
+        } catch (err) {
+          handleDbError(err, 'Gagal menambah surah.');
+        }
+      }
+
+      async function moveSurah(idx, delta) {
+        const target = idx + delta;
+        if (target < 0 || target >= surahs.length) return;
+        const updated = [...surahs];
+        [updated[idx], updated[target]] = [updated[target], updated[idx]];
+        try {
+          if (useFirebase && fs && db) {
+            await fs.setDoc(metaRef, { surahs: updated }, { merge: true });
+          } else {
+            surahs = updated;
+            persistLocalData();
+            render();
+          }
+          renderSurahManage();
+        } catch (err) {
+          handleDbError(err, 'Gagal mengubah urutan.');
+        }
+      }
+
+      async function renameSurah(idx) {
+        const oldName = surahs[idx];
+        if (!oldName) return;
+        const newName = (prompt('Ubah nama surah:', oldName) || '').trim();
+        if (!newName || newName === oldName) return;
+        if (surahs.includes(newName)) return showToast('Nama surah tersebut sudah ada.');
+        const updated = [...surahs];
+        updated[idx] = newName;
+        try {
+          if (useFirebase && fs && db) {
+            const ops = [(batch) => batch.set(metaRef, { surahs: updated }, { merge: true })];
+            participants.forEach((p) => {
+              if (p.records && Object.prototype.hasOwnProperty.call(p.records, oldName)) {
+                const recVal = p.records[oldName];
+                ops.push((batch) => {
+                  const ref = fs.doc(db, 'hafalan_participants', p.id);
+                  batch.update(ref, new fs.FieldPath('records', newName), recVal);
+                  batch.update(ref, new fs.FieldPath('records', oldName), fs.deleteField());
+                });
+              }
+            });
+            await commitOpsInChunks(ops);
+          } else {
+            surahs = updated;
+            participants.forEach((p) => {
+              if (p.records && Object.prototype.hasOwnProperty.call(p.records, oldName)) {
+                p.records[newName] = p.records[oldName];
+                delete p.records[oldName];
+              }
+            });
+            persistLocalData();
+            render();
+          }
+          renderSurahManage();
+          showToast('Nama surah diperbarui');
+        } catch (err) {
+          handleDbError(err, 'Gagal mengubah nama surah.');
+        }
+      }
+
+      async function removeSurah(idx) {
+        if (surahs.length <= 1) return showToast('Minimal sisakan 1 surah.');
+        const name = surahs[idx];
+        if (!confirm(`Hapus kolom "${name}"?\nCatatan lama tetap aman jika nama yang sama ditambahkan lagi.`)) return;
+        try {
+          if (useFirebase && fs && db) {
+            await fs.setDoc(metaRef, { surahs: fs.arrayRemove(name) }, { merge: true });
+          } else {
+            surahs = surahs.filter((_, i) => i !== idx);
+            persistLocalData();
+            render();
+          }
+          renderSurahManage();
+        } catch (err) {
+          handleDbError(err, 'Gagal menghapus surah.');
+        }
+      }
+
+      function renderScreenerManage() {
+        $('screenerListManage').innerHTML = screeners.map((s, i) => `
+          <div class="py-2 flex items-center justify-between text-sm gap-2">
+            <span class="truncate">${escapeHtml(s)}${s === activeScreener ? ' <span class="text-[10px] text-emerald-700 font-semibold">(aktif)</span>' : ''}</span>
+            <button type="button" data-screener-remove="${i}" class="text-xs text-red-600 font-semibold shrink-0">Hapus</button>
+          </div>`).join('');
+      }
+
+      async function addScreener() {
+        const val = $('inputNewScreener').value.trim();
+        if (!val) return;
+        try {
+          if (!screeners.includes(val)) {
+            if (useFirebase && fs && db) {
+              await fs.setDoc(metaRef, { screeners: fs.arrayUnion(val) }, { merge: true });
+            } else {
+              screeners.push(val);
+              persistLocalData();
+            }
+          }
+          setActiveScreener(val);
+          $('inputNewScreener').value = '';
+          renderScreenerManage();
+          showToast('Screener ditambahkan');
+        } catch (err) {
+          handleDbError(err, 'Gagal menambah screener.');
+        }
+      }
+
+      async function removeScreener(idx) {
+        if (screeners.length <= 1) return showToast('Minimal sisakan 1 screener.');
+        const name = screeners[idx];
+        if (!confirm(`Hapus screener "${name}" dari daftar?`)) return;
+        try {
+          if (useFirebase && fs && db) {
+            await fs.setDoc(metaRef, { screeners: fs.arrayRemove(name) }, { merge: true });
+          } else {
+            screeners = screeners.filter((_, i) => i !== idx);
+            if (activeScreener === name) setActiveScreener(screeners[0]);
+            persistLocalData();
+          }
+          renderScreenerManage();
+          renderScreenerBar();
+        } catch (err) {
+          handleDbError(err, 'Gagal menghapus screener.');
+        }
+      }
+
+      function buildParticipantWA(p, numberPrefix) {
+        const lines = [`${numberPrefix}*${p.name}*`];
+        surahs.forEach((s) => {
+          const rec = (p.records && p.records[s]) || { status: 'belum', note: '', screener: '', updatedAt: '' };
+          const st = (rec.status || 'belum').toUpperCase();
+          const meta = [rec.screener, formatShortTime(rec.updatedAt)].filter(Boolean).join(', ');
+          lines.push(`   - ${s}: ${st}${rec.note ? ` (${rec.note})` : ''}${meta ? ` [${meta}]` : ''}`);
+        });
+        return lines.join('\n');
+      }
+
+      function copyAllWA() {
+        const tgl = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+        const lines = [`*REKAP SETORAN HAFALAN* (${tgl})`, ''];
+        participants.forEach((p, i) => {
+          lines.push(buildParticipantWA(p, `${i + 1}. `));
+          lines.push('');
+        });
+        safeCopy(lines.join('\n'), 'Rekap WhatsApp disalin!');
+        closeModal('modalExport');
+      }
+
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function downloadCSV() {
+        const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+        const headers = ['NO', 'NAMA'];
+        surahs.forEach((s) => headers.push(s, `Catatan ${s}`, `Screener ${s}`, `Waktu ${s}`));
+        const rows = [headers.map(csvCell).join(',')];
+        participants.forEach((p, i) => {
+          const row = [i + 1, csvCell(p.name || '')];
+          surahs.forEach((s) => {
+            const rec = (p.records && p.records[s]) || { status: 'belum', note: '', screener: '', updatedAt: '' };
+            row.push(
+              csvCell(rec.status || 'belum'),
+              csvCell(rec.note || ''),
+              csvCell(rec.screener || ''),
+              csvCell(formatShortTime(rec.updatedAt))
+            );
+          });
+          rows.push(row.join(','));
+        });
+        downloadFile('\uFEFF' + rows.join('\n'), `rekap_hafalan_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+        closeModal('modalExport');
+      }
+
+      function backupJSON() {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          surahs,
+          screeners,
+          participants
+        };
+        downloadFile(JSON.stringify(payload, null, 2), `backup_hafalan_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+        showToast('File backup diunduh');
+      }
+
+      async function restoreJSON(file) {
+        if (!file) return;
+        try {
+          const data = JSON.parse(await file.text());
+          if (!Array.isArray(data.participants)) throw new Error('Format JSON tidak valid.');
+          if (!confirm(`Restore ${data.participants.length} peserta? Data dengan ID sama akan diperbarui.`)) return;
+
+          const nextSurahs = Array.isArray(data.surahs) && data.surahs.length ? Array.from(new Set([...surahs, ...data.surahs])) : surahs;
+          const nextScreeners = Array.isArray(data.screeners) && data.screeners.length ? Array.from(new Set([...screeners, ...data.screeners])) : screeners;
+
+          if (useFirebase && fs && db) {
+            const ops = [(batch) => batch.set(metaRef, { surahs: nextSurahs, screeners: nextScreeners }, { merge: true })];
+            data.participants.forEach((p, idx) => {
+              const id = p.id ? String(p.id) : fs.doc(fs.collection(db, 'hafalan_participants')).id;
+              ops.push((batch) => batch.set(fs.doc(db, 'hafalan_participants', id), {
+                name: String(p.name || 'Tanpa Nama'),
+                createdAt: Number(p.createdAt) || Date.now() + idx,
+                records: p.records && typeof p.records === 'object' ? p.records : {}
+              }));
+            });
+            await commitOpsInChunks(ops);
+          } else {
+            surahs = nextSurahs;
+            screeners = nextScreeners;
+            const map = new Map(participants.map((p) => [p.id, p]));
+            data.participants.forEach((p, idx) => {
+              const id = p.id ? String(p.id) : genId();
+              map.set(id, {
+                id,
+                name: String(p.name || 'Tanpa Nama'),
+                createdAt: Number(p.createdAt) || Date.now() + idx,
+                records: p.records && typeof p.records === 'object' ? p.records : {}
+              });
+            });
+            participants = Array.from(map.values()).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            persistLocalData();
+            render();
+          }
+          closeModal('modalExport');
+          showToast('Backup berhasil di-restore');
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal restore: ' + (err.message || 'file tidak valid'));
+        }
+      }
+
+      // Bind semua event UI dulu (tidak menunggu Firebase)
+      $('btnOpenParticipant').addEventListener('click', () => openModal('modalParticipant'));
+      $('btnOpenSurah').addEventListener('click', () => openModal('modalSurah'));
+      $('btnOpenScreener').addEventListener('click', () => openModal('modalScreener'));
+      $('btnOpenExport').addEventListener('click', () => openModal('modalExport'));
+      $('syncBadge').addEventListener('click', () => openModal('modalConnection'));
+
+      $('btnViewTable').addEventListener('click', () => setView('table'));
+      $('btnViewCard').addEventListener('click', () => setView('card'));
+      $('searchInput').addEventListener('input', render);
+      $('filterStatus').addEventListener('change', render);
+
+      $('screenerBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action="set-screener"]');
+        if (btn) setActiveScreener(btn.dataset.name);
+      });
+
+      const handleContentClick = (e) => {
+        const el = e.target.closest('[data-action]');
+        if (!el) return;
+        const { action, pid, sidx } = el.dataset;
+        if (action === 'cycle') cycleStatus(pid, Number(sidx));
+        else if (action === 'sheet') openSheet(pid, Number(sidx));
+        else if (action === 'edit-participant') openEditParticipant(pid);
+        else if (action === 'wa-one') {
+          const p = participants.find((x) => x.id === pid);
+          if (p) safeCopy(`*REKAP HAFALAN*\n${buildParticipantWA(p, '')}`, `Rekap ${p.name} disalin!`);
+        }
+      };
+      $('tableBody').addEventListener('click', handleContentClick);
+      $('viewCard').addEventListener('click', handleContentClick);
+
+      $('sheetBackdrop').addEventListener('click', closeSheet);
+      $('sheetCloseBtn').addEventListener('click', closeSheet);
+      $('btnTimeNow').addEventListener('click', () => { $('sheetTimeInput').value = nowLocalISO(); });
+      $('btnSaveSheet').addEventListener('click', () => saveSheet(false));
+      $('btnSaveNext').addEventListener('click', () => saveSheet(true));
+
+      document.querySelectorAll('[data-status-opt]').forEach((btn) => {
+        btn.addEventListener('click', () => selectSheetStatus(btn.dataset.statusOpt));
+      });
+      $('sheetScreenerChips').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pick-screener]');
+        if (btn) $('sheetScreenerInput').value = screeners[Number(btn.dataset.pickScreener)] || '';
+      });
+      $('sheetQuickNotes').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-note]');
+        if (!btn) return;
+        const box = $('sheetNoteInput');
+        box.value = box.value.trim() ? `${box.value.trim()}, ${btn.dataset.note}` : btn.dataset.note;
+      });
+
+      $('btnAddParticipants').addEventListener('click', addParticipants);
+      $('btnSaveParticipantName').addEventListener('click', saveParticipantName);
+      $('btnDeleteParticipant').addEventListener('click', deleteParticipant);
+      $('inputEditParticipantName').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveParticipantName(); });
+
+      $('btnAddSurah').addEventListener('click', addSurah);
+      $('inputNewSurah').addEventListener('keydown', (e) => { if (e.key === 'Enter') addSurah(); });
+      $('surahListManage').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-surah-act]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.idx);
+        const act = btn.dataset.surahAct;
+        if (act === 'up') moveSurah(idx, -1);
+        else if (act === 'down') moveSurah(idx, 1);
+        else if (act === 'rename') renameSurah(idx);
+        else if (act === 'remove') removeSurah(idx);
+      });
+
+      $('btnAddScreener').addEventListener('click', addScreener);
+      $('inputNewScreener').addEventListener('keydown', (e) => { if (e.key === 'Enter') addScreener(); });
+      $('screenerListManage').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-screener-remove]');
+        if (btn) removeScreener(Number(btn.dataset.screenerRemove));
+      });
+
+      $('btnCopyWA').addEventListener('click', copyAllWA);
+      $('btnDownloadCSV').addEventListener('click', downloadCSV);
+      $('btnBackupJSON').addEventListener('click', backupJSON);
+      $('inputRestoreJSON').addEventListener('change', (e) => {
+        restoreJSON(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      $('btnSaveQuickConfig').addEventListener('click', () => {
+        const cfg = parseFirebaseConfigText($('inputQuickConfig').value);
+        if (!cfg) return showToast('Format firebaseConfig tidak valid.');
+        lsSet(LS_KEYS.config, JSON.stringify(cfg));
+        location.reload();
+      });
+      $('btnClearLocalConfig').addEventListener('click', () => {
+        lsDel(LS_KEYS.config);
+        location.reload();
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+      document.querySelectorAll('[data-modal-backdrop]').forEach((wrap) => {
+        wrap.addEventListener('click', (e) => { if (e.target === wrap) wrap.classList.add('hidden'); });
+      });
+
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllOverlays(); });
+      window.addEventListener('online', updateSyncBadge);
+      window.addEventListener('offline', updateSyncBadge);
+
+      setView(currentView);
+      initBackend();
+    })();
+  </script>
+</body>
+</html>
